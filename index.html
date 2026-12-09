@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rakesh Patoju — Software Development Engineer | Java Full Stack</title>
+  <meta name="description" content="Rakesh Patoju — 4 Years Experienced Java Full Stack Developer building scalable solutions in Logistics, Healthcare, and FinTech." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet" />
+
+  <!-- Devicon & Simple Icons CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF4E8',
+            ink: '#171411',
+            accent: '#F47B16',
+            darkbg: '#211E1B',
+            darkcard: '#292623',
+            muted: '#77716B',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            nav: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            script: ['"Caveat"', 'cursive'],
+          },
+          maxWidth: {
+            '8xl': '1440px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF4E8;
+      --text-primary: #171411;
+      --accent-orange: #F47B16;
+      --bg-dark: #211E1B;
+      --bg-card: #292623;
+      --white: #FFFFFF;
+      --text-muted: #77716B;
+      --border-soft: rgba(23, 20, 17, 0.12);
+      --radius-card: 24px;
+      --radius-panel: 32px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scroll progress indicator */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #F47B16, #ff9d47);
+      z-index: 60;
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+
+    /* Three.js background canvas */
+    #three-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Navigation animated underline */
+    .nav-link {
+      position: relative;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+      padding: 6px 2px;
+      transition: color 0.25s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent-orange);
+      transform: scaleX(0);
+      transform-origin: right center;
+      transition: transform 0.3s var(--ease-out);
+      border-radius: 2px;
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+
+    .nav-link.active {
+      color: var(--accent-orange);
+      font-weight: 600;
+    }
+
+    /* Button arrow micro-interaction */
+    .btn-arrow-move .arrow-icon {
+      display: inline-flex;
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    .btn-arrow-move:hover .arrow-icon {
+      transform: translateX(4px);
+    }
+
+    .btn-download-move:hover .arrow-icon-down {
+      transform: translateY(3px);
+    }
+
+    .arrow-icon-down {
+      display: inline-flex;
+      transition: transform 0.28s var(--ease-out);
+    }
+
+    /* Hero portrait & organic shapes */
+    .hero-portrait-stage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 410px;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-portrait-stage {
+        min-height: 530px;
+      }
+    }
+
+    .hero-orange-blob {
+      position: absolute;
+      width: 86%;
+      height: 82%;
+      bottom: 4%;
+      right: 3%;
+      background: radial-gradient(circle at 35% 30%, #ff9336 0%, #F47B16 68%, #dc6507 100%);
+      border-radius: 44% 56% 48% 52% / 52% 42% 58% 48%;
+      z-index: 1;
+      box-shadow: 0 24px 60px rgba(244, 123, 22, 0.22);
+    }
+
+    .hero-orbital-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(244, 123, 22, 0.42);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-portrait-img {
+      position: relative;
+      z-index: 3;
+      max-height: 470px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0.55) 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0.55) 90%, transparent 100%);
+      filter: drop-shadow(0 18px 32px rgba(23, 20, 17, 0.14));
+    }
+
+    @media (min-width: 1024px) {
+      .hero-portrait-img {
+        max-height: 560px;
+      }
+    }
+
+    /* Ticker infinite animation */
+    .ticker-wrapper {
+      position: relative;
+      overflow: hidden;
+      background-color: #FFF4E8;
+      border-top: 1px solid rgba(23, 20, 17, 0.08);
+      border-bottom: 1px solid rgba(23, 20, 17, 0.08);
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-scroll 28s linear infinite;
+      will-change: transform;
+    }
+
+    .ticker-wrapper:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes ticker-scroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 28px;
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+
+    .ticker-divider {
+      width: 1px;
+      height: 24px;
+      background-color: rgba(23, 20, 17, 0.15);
+      flex-shrink: 0;
+    }
+
+    /* Skill card hover & 3D tilt */
+    .skill-card {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      transform-style: preserve-3d;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+      will-change: transform;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(244, 123, 22, 0.65);
+      background-color: #312d29;
+      box-shadow: 0 12px 30px rgba(244, 123, 22, 0.22), 0 0 0 1px rgba(244, 123, 22, 0.25);
+    }
+
+    .skill-card .skill-icon-wrap {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s var(--ease-out);
+    }
+
+    .skill-card:hover .skill-icon-wrap {
+      transform: scale(1.14) translateZ(10px);
+    }
+
+    /* Project card design */
+    .project-card {
+      background-color: #FFFDF9;
+      border: 1px solid rgba(23, 20, 17, 0.09);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(23, 20, 17, 0.06);
+      transform-style: preserve-3d;
+      transition: transform 0.28s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+      cursor: pointer;
+    }
+
+    .project-card:hover {
+      border-color: rgba(244, 123, 22, 0.45);
+      box-shadow: 0 20px 44px rgba(23, 20, 17, 0.12);
+    }
+
+    .project-card-img-wrap {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background-color: #ece3d8;
+    }
+
+    .project-card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease-out);
+    }
+
+    .project-card:hover .project-card-img-wrap img {
+      transform: scale(1.07);
+    }
+
+    .project-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid rgba(23, 20, 17, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .project-card:hover .project-arrow-btn {
+      background-color: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+      transform: translate(2px, -2px);
+    }
+
+    /* Timeline vertical line */
+    .timeline-track {
+      position: relative;
+    }
+
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(to bottom, #F47B16, rgba(244, 123, 22, 0.22));
+    }
+
+    .timeline-dot {
+      position: relative;
+      z-index: 2;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #FFF4E8;
+      border: 4px solid #F47B16;
+      box-shadow: 0 0 0 4px rgba(244, 123, 22, 0.16);
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+        .typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    background-color: var(--accent-orange);
+    margin-left: 3px;
+    vertical-align: -0.1em;
+    animation: cursor-blink 0.85s steps(2, start) infinite;
+    }
+
+    @keyframes cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+    .typewriter-cursor {
+        display: none;
+    }
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .ticker-track {
+        animation: none;
+      }
+      .btn-arrow-move .arrow-icon,
+      .arrow-icon-down,
+      .project-card-img-wrap img,
+      .skill-card,
+      .project-card {
+        transition: none !important;
+      }
+      #three-bg-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink selection:bg-accent selection:text-white">
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+  <!-- Three.js Subtle Floating Particle Canvas -->
+  <canvas id="three-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-content">
+    <!-- ==================== 3. HEADER / NAVIGATION ==================== -->
+    <header id="site-header" class="sticky top-0 z-50 backdrop-blur-md bg-cream/90 border-b border-ink/5 transition-shadow duration-300">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
+        <!-- Left: Logo Mark + Brand Name -->
+        <a href="#home" class="inline-flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg" aria-label="Rakesh Patoju Home">
+          <span class="w-9 h-9 rounded-full bg-accent flex items-center justify-center text-white font-serif font-bold text-base shadow-sm transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+            RP
+          </span>
+          <span class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink">
+            Rakesh Patoju
+          </span>
+        </a>
+
+        <!-- Center Navigation (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+          <a href="#home" class="nav-link active" data-nav-link="home">Home</a>
+          <a href="#about" class="nav-link" data-nav-link="about">About</a>
+          <a href="#skills" class="nav-link" data-nav-link="skills">Skills</a>
+          <a href="#projects" class="nav-link" data-nav-link="projects">Projects</a>
+          <a href="#experience" class="nav-link" data-nav-link="experience">Experience</a>
+          <a href="#contact" class="nav-link" data-nav-link="contact">Contact</a>
+        </nav>
+
+        <!-- Right: Availability + Let's Talk CTA + Mobile Toggle -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="hidden sm:inline-flex items-center gap-2 text-xs md:text-sm font-medium text-ink/85">
+            <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span>Available for work</span>
+          </div>
+
+          <a href="#contact" id="lets-talk-btn" class="btn-arrow-move inline-flex items-center gap-2 bg-ink hover:bg-accent text-white font-nav font-medium text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full transition-colors duration-300 shadow-sm">
+            <span>Let's Talk</span>
+            <span class="arrow-icon" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </span>
+          </a>
+
+          <button type="button" id="mobile-menu-open" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-ink/15 text-ink hover:bg-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Slide-Out Drawer -->
+    <div id="mobile-drawer-backdrop" class="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs hidden opacity-0 transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+    <aside id="mobile-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-72 max-w-[85vw] bg-cream border-l border-ink/10 shadow-2xl translate-x-full transition-transform duration-300 lg:hidden flex flex-col justify-between p-6" aria-label="Mobile Navigation">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-ink/10">
+          <span class="font-serif font-bold text-lg text-ink">Rakesh Patoju</span>
+          <button type="button" id="mobile-menu-close" class="w-9 h-9 rounded-full border border-ink/15 inline-flex items-center justify-center text-ink hover:bg-ink/5" aria-label="Close navigation menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="mt-6 flex flex-col gap-3" aria-label="Mobile Menu Links">
+          <a href="#home" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="home">Home</a>
+          <a href="#about" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="about">About</a>
+          <a href="#skills" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="skills">Skills</a>
+          <a href="#projects" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="projects">Projects</a>
+          <a href="#experience" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="experience">Experience</a>
+          <a href="#contact" class="mobile-nav-link py-2.5 px-3 rounded-xl font-nav font-medium text-base text-ink hover:bg-ink/5" data-nav-link="contact">Contact</a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-ink/10 space-y-4">
+        <div class="flex items-center gap-2 text-sm font-medium text-ink/80">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span>Available for work</span>
+        </div>
+        <a href="#contact" class="mobile-nav-link w-full inline-flex items-center justify-center gap-2 bg-ink text-white font-nav font-medium text-sm px-5 py-3 rounded-full">
+          <span>Let's Talk</span>
+          <span>→</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ==================== 4. HERO SECTION ==================== -->
+    <section id="home" class="pt-6 sm:pt-10 lg:pt-12 pb-8 lg:pb-12">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-end">
+          <!-- Left Column -->
+          <div class="lg:col-span-7 pb-2 sm:pb-6">
+            <div class="hero-stagger inline-flex items-center gap-3 mb-4">
+              <span class="font-nav text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-ink">
+                SOFTWARE DEVELOPMENT ENGINEER
+              </span>
+              <span class="hidden sm:inline-block w-12 h-[1px] bg-ink/30" aria-hidden="true"></span>
+            </div>
+
+            <h1 class="hero-stagger font-serif font-bold text-[2.65rem] sm:text-[3.75rem] xl:text-[4.5rem] leading-[1.06] tracking-tight text-ink">
+              <span class="block">Hi, I’m</span>
+              <span class="block mt-1">
+                <span class="hero-name-slide inline-block italic text-accent font-bold">Rakesh</span>
+                <span class="hero-name-slide inline-block text-ink font-bold">Patoju</span>
+              </span>
+            </h1>
+
+            <p class="hero-stagger mt-5 font-sans font-bold text-lg sm:text-xl text-ink">
+  4 Years Experienced 
+  <span id="java-role-typewriter" class="italic font-bold text-[#F47B16]" style="color: #F47B16;">Java Full Stack Developer</span><span class="typewriter-cursor" style="background-color: #F47B16;" aria-hidden="true"></span>
+</p>
+            
+
+            <p class="hero-stagger mt-2 font-sans text-base sm:text-lg text-ink/80 max-w-xl leading-relaxed">
+              Building scalable and impactful solutions in Logistics, Healthcare and FinTech.
+            </p>
+
+            <!-- Hero Buttons -->
+            <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3.5 sm:gap-4">
+              <a href="#projects" id="view-my-work-btn" class="btn-arrow-move inline-flex items-center justify-center gap-2.5 bg-ink hover:bg-accent text-white font-nav font-medium text-sm sm:text-base px-6 py-3.5 rounded-full transition-colors duration-300 shadow-sm">
+                <span>View My Work</span>
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </a>
+
+              <a href="assets/Rakesh_Patoju_JavaFullStackDeveloper.pdf" id="download-resume-btn" download="Rakesh_Patoju_JavaFullStackDeveloper.pdf" class="btn-download-move inline-flex items-center justify-center gap-2.5 bg-transparent hover:bg-ink/5 text-ink border border-ink/25 font-nav font-medium text-sm sm:text-base px-6 py-3.5 rounded-full transition-colors duration-300">
+                <span>Download Resume</span>
+                <span class="arrow-icon-down" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+              </a>
+            </div>
+
+            <!-- Statistics Row -->
+            <div class="hero-stagger mt-9 pt-6 border-t border-ink/10 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+              <div>
+                <div class="font-serif font-bold text-2xl sm:text-3xl text-ink">4</div>
+                <div class="font-sans text-xs sm:text-sm text-muted mt-0.5">Years Experience</div>
+              </div>
+              <div>
+                <div class="font-serif font-bold text-2xl sm:text-3xl text-ink">Java</div>
+                <div class="font-sans text-xs sm:text-sm text-muted mt-0.5">Full Stack</div>
+              </div>
+              <div>
+                <div class="font-serif font-bold text-2xl sm:text-3xl text-ink">Spring Boot</div>
+                <div class="font-sans text-xs sm:text-sm text-muted mt-0.5">Expertise</div>
+              </div>
+              <div>
+                <div class="font-serif font-bold text-2xl sm:text-3xl text-ink">Hyderabad</div>
+                <div class="font-sans text-xs sm:text-sm text-muted mt-0.5">India</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Portrait with Organic Orange Shape & Orbital Lines -->
+          <div class="lg:col-span-5">
+            <div class="hero-portrait-stage" id="hero-portrait-container">
+              <!-- Organic Orange Abstract Shape -->
+              <div class="hero-orange-blob" id="hero-orange-blob" aria-hidden="true"></div>
+
+              <!-- Subtle Curved Orbital Lines -->
+              <div class="hero-orbital-ring w-[82%] h-[78%] bottom-[5%] right-[5%] rotate-[-14deg]" id="orbital-ring-1" aria-hidden="true"></div>
+              <div class="hero-orbital-ring w-[94%] h-[90%] bottom-[1%] right-[1%] rotate-[12deg] border-solid border-ink/10" id="orbital-ring-2" aria-hidden="true"></div>
+
+              <!-- Portrait Image (Replace src with local/hosted transparent/cutout portrait photo matching reference) -->
+              <img
+                id="hero-portrait-img"
+                src="assets/rakesh-portrait.png"
+                alt="Rakesh Patoju — Software Development Engineer"
+                class="hero-portrait-img"
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. TECHNOLOGY BRAND TICKER ==================== -->
+    <section aria-label="Core Technology Stack Ticker" class="ticker-wrapper">
+      <div class="ticker-track" id="tech-ticker-track">
+        <!-- Populated dynamically via JS with duplicated items for seamless infinite scroll -->
+      </div>
+    </section>
+
+    <!-- ==================== 6. ABOUT ME SECTION ==================== -->
+    <section id="about" class="py-16 sm:py-24">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+          <!-- LEFT: Coding Workspace Visual + Handwritten Overlay -->
+          <div class="lg:col-span-4">
+            <div class="relative rounded-3xl overflow-hidden bg-darkbg shadow-lg border border-ink/10 aspect-[4/3] lg:aspect-[4/5]">
+              <img
+                src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80"
+                alt="Warm coding workspace with laptop displaying programming code, desk, and indoor plant"
+                class="w-full h-full object-cover opacity-90"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="hidden w-full h-full items-center justify-center bg-darkbg text-cream/80 p-6 text-center text-sm">
+                Warm Coding Workspace — Laptop, Code, Desk &amp; Plant
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" aria-hidden="true"></div>
+              <div class="absolute bottom-5 left-5 right-5">
+                <span class="font-script text-3xl sm:text-4xl font-bold text-white drop-shadow-md tracking-wide">
+                  Code. Build. Grow.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTER: About Me Editorial Copy -->
+          <div class="lg:col-span-5 lg:px-4">
+            <div class="inline-flex items-center gap-2 text-xs font-nav font-semibold uppercase tracking-[0.16em] text-ink/80 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+              <span>ABOUT ME</span>
+            </div>
+
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl xl:text-[2.75rem] leading-[1.15] text-ink">
+              Designing Scalable Solutions for a
+              <span class="italic text-accent">Better Tomorrow</span>
+            </h2>
+
+            <p class="mt-5 font-sans text-base text-ink/80 leading-relaxed">
+              I'm a passionate Software Development Engineer with 4 years of experience in Java, Spring Boot and Microservices.
+            </p>
+            <p class="mt-3 font-sans text-base text-ink/80 leading-relaxed">
+              I love solving complex problems and building products that create real business impact.
+            </p>
+          </div>
+
+          <!-- RIGHT: Vertical Divider + What I Do -->
+          <div class="lg:col-span-3 lg:border-l lg:border-ink/15 lg:pl-7">
+            <h3 class="font-serif font-bold text-2xl text-ink mb-5">
+              What I Do
+            </h3>
+
+            <ul class="space-y-3.5 text-sm sm:text-base font-sans font-medium text-ink/90">
+              <li class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-accent/15 text-accent inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span>Java Full Stack Development</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-accent/15 text-accent inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span>Microservices &amp; Cloud (AWS)</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-accent/15 text-accent inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span>System Design &amp; Scalability</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-accent/15 text-accent inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+                <span>Team Leadership</span>
+              </li>
+            </ul>
+
+            <div class="mt-6">
+              <a href="#experience" class="btn-arrow-move inline-flex items-center gap-2 border border-ink/25 hover:border-ink hover:bg-ink hover:text-white text-ink font-nav font-medium text-sm px-5 py-2.5 rounded-full transition-all duration-300">
+                <span>Know More</span>
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SKILLS SECTION — DARK PREMIUM CARD ==================== -->
+    <section id="skills" class="py-8 sm:py-12">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="bg-darkbg text-white rounded-[28px] sm:rounded-[36px] p-6 sm:p-10 lg:p-12 shadow-2xl border border-white/10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+            <!-- Left Column -->
+            <div class="lg:col-span-4 lg:border-r lg:border-white/12 lg:pr-8">
+              <div class="inline-flex items-center gap-2 text-xs font-nav font-semibold uppercase tracking-[0.16em] text-white/80 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+                <span>MY SKILLS</span>
+              </div>
+
+              <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-[1.15] text-white">
+                Technologies
+                <span class="block italic text-accent">I Work With</span>
+              </h2>
+
+              <p class="mt-4 font-sans text-sm sm:text-base text-white/75 leading-relaxed">
+                A strong blend of modern frameworks and tools to build robust applications.
+              </p>
+
+              <div class="mt-6">
+                <a href="#projects" class="btn-arrow-move inline-flex items-center gap-2 border border-white/25 hover:border-accent hover:bg-accent text-white font-nav font-medium text-sm px-5 py-2.5 rounded-full transition-colors duration-300">
+                  <span>Explore All Skills</span>
+                  <span class="arrow-icon" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14"></path>
+                      <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Column: 12 Technology Cards (2 rows of 6 on xl, responsive grid below) -->
+            <div class="lg:col-span-8">
+              <div id="skills-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3.5 sm:gap-4">
+                <!-- Populated cleanly via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. PROJECTS SECTION ==================== -->
+    <section id="projects" class="py-16 sm:py-24">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
+          <!-- Left Column -->
+          <div class="lg:col-span-3">
+            <div class="inline-flex items-center gap-2 text-xs font-nav font-semibold uppercase tracking-[0.16em] text-ink/80 mb-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+              <span>MY WORK</span>
+            </div>
+
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-[1.14] text-ink">
+              Featured Projects
+            </h2>
+
+            <p class="mt-3.5 font-sans text-sm sm:text-base text-ink/75 leading-relaxed">
+              Real-world projects built with Java, Spring Boot and modern tools.
+            </p>
+
+            <div class="mt-6">
+              <a href="#contact" id="view-all-projects-btn" class="btn-arrow-move inline-flex items-center gap-2 border border-ink/25 hover:border-ink hover:bg-ink hover:text-white text-ink font-nav font-medium text-sm px-5 py-2.5 rounded-full transition-all duration-300">
+                <span>View All Projects</span>
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: 3 Featured Project Cards -->
+          <div class="lg:col-span-9">
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Populated cleanly via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. EXPERIENCE SECTION ==================== -->
+    <section id="experience" class="py-14 sm:py-20 border-t border-ink/10">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Left Intro -->
+          <div class="lg:col-span-5">
+            <div class="inline-flex items-center gap-2 text-xs font-nav font-semibold uppercase tracking-[0.16em] text-ink/80 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+              <span>CAREER JOURNEY</span>
+            </div>
+
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-[1.15] text-ink">
+              4 Years of Professional Experience
+            </h2>
+
+            <p class="mt-4 font-sans text-sm sm:text-base text-ink/80 leading-relaxed">
+              Worked on enterprise-grade applications in Logistics, Healthcare and FinTech domains, leading development and delivering scalable solutions.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <button type="button" id="view-resume-btn" class="btn-arrow-move inline-flex items-center gap-2 bg-ink hover:bg-accent text-white font-nav font-medium text-sm px-6 py-3 rounded-full transition-colors duration-300">
+                <span>View Resume</span>
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Vertical Career Timeline -->
+          <div class="lg:col-span-7">
+            <div class="timeline-track space-y-8">
+              <!-- Item 1 -->
+              <article class="timeline-item flex items-start gap-5">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <div class="bg-white/75 border border-ink/10 rounded-2xl p-5 sm:p-6 flex-1 shadow-xs">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">
+                      Senior Software Development Engineer
+                    </h3>
+                    <span class="font-nav text-xs sm:text-sm font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full">
+                      2025 – Present
+                    </span>
+                  </div>
+                  <p class="mt-1 font-sans font-medium text-sm sm:text-base text-ink/85">
+                    Vzure | Healthcare + FinTech
+                  </p>
+                </div>
+              </article>
+
+              <!-- Item 2 -->
+              <article class="timeline-item flex items-start gap-5">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <div class="bg-white/75 border border-ink/10 rounded-2xl p-5 sm:p-6 flex-1 shadow-xs">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">
+                      Associate Software Developer
+                    </h3>
+                    <span class="font-nav text-xs sm:text-sm font-semibold text-muted bg-ink/5 px-3 py-1 rounded-full">
+                      2023 – 2025
+                    </span>
+                  </div>
+                  <p class="mt-1 font-sans font-medium text-sm sm:text-base text-ink/85">
+                    Envision Enterprise Solutions Pvt Ltd
+                  </p>
+                </div>
+              </article>
+
+              <!-- Item 3 -->
+              <article class="timeline-item flex items-start gap-5">
+                <span class="timeline-dot" aria-hidden="true"></span>
+                <div class="bg-white/75 border border-ink/10 rounded-2xl p-5 sm:p-6 flex-1 shadow-xs">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">
+                      Software Developer
+                    </h3>
+                    <span class="font-nav text-xs sm:text-sm font-semibold text-muted bg-ink/5 px-3 py-1 rounded-full">
+                      2023
+                    </span>
+                  </div>
+                  <p class="mt-1 font-sans font-medium text-sm sm:text-base text-ink/85">
+                    Ridha Traders
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. CONTACT SECTION ==================== -->
+    <section id="contact" class="py-12 sm:py-20">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10 relative">
+        <!-- Subtle Decorative Curved Orange Line Behind Contact Card -->
+        <svg class="hidden sm:block absolute -top-8 -right-4 w-72 h-72 text-accent/35 pointer-events-none select-none z-0" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+          <path d="M24 236C44 108 128 32 244 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8" />
+          <path d="M56 244C76 132 152 62 252 54" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+
+        <div id="contact-card" class="relative z-10 bg-darkbg text-white rounded-[28px] sm:rounded-[36px] px-6 py-12 sm:px-12 sm:py-16 shadow-2xl border border-white/10 text-center">
+          <div class="max-w-2xl mx-auto">
+            <div class="inline-flex items-center gap-2 text-xs font-nav font-semibold uppercase tracking-[0.16em] text-accent mb-3">
+              <span class="w-2 h-2 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+              <span>GET IN TOUCH</span>
+            </div>
+
+            <h2 class="font-serif font-bold text-3xl sm:text-5xl text-white tracking-tight">
+              Let's Work Together
+            </h2>
+
+            <p class="mt-4 font-sans text-sm sm:text-base text-white/75 leading-relaxed">
+              Have a project in mind or want to discuss opportunities? I'd love to hear from you.
+            </p>
+
+            <div class="mt-8">
+              <a href="mailto:rakesh.patoju@example.com?subject=Opportunity%20%2F%20Project%20Inquiry%20for%20Rakesh%20Patoju" id="contact-me-cta" class="btn-arrow-move inline-flex items-center gap-2.5 bg-accent hover:bg-[#e06c0c] text-white font-nav font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full transition-colors duration-300 shadow-lg shadow-accent/25">
+                <span>Contact Me</span>
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
+
+            <!-- Configurable Social / Contact Icons (Replace placeholder links/values with real details) -->
+            <div class="mt-9 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-4">
+              <!-- Email -->
+              <a href="mailto:rakeshpatoju113@gmail.com" aria-label="Send Email to Rakesh Patoju" title="Email (Configurable)" class="w-11 h-11 rounded-full bg-darkcard hover:bg-accent text-white/85 hover:text-white border border-white/10 inline-flex items-center justify-center transition-all duration-250">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+              </a>
+
+              <!-- LinkedIn -->
+              <a href="https://www.linkedin.com/in/rakesh-patoju" target="_blank" rel="noopener noreferrer" aria-label="Rakesh Patoju on LinkedIn" title="LinkedIn (Configurable)" class="w-11 h-11 rounded-full bg-darkcard hover:bg-accent text-white/85 hover:text-white border border-white/10 inline-flex items-center justify-center transition-all duration-250">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                </svg>
+              </a>
+
+              <!-- GitHub -->
+              <a href="https://github.com/rakesh-patoju" target="_blank" rel="noopener noreferrer" aria-label="Rakesh Patoju on GitHub" title="GitHub (Configurable)" class="w-11 h-11 rounded-full bg-darkcard hover:bg-accent text-white/85 hover:text-white border border-white/10 inline-flex items-center justify-center transition-all duration-250">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                </svg>
+              </a>
+
+              <!-- Phone -->
+              <a href="tel:+91 8501941570, +91 9346602484" aria-label="Call Rakesh Patoju" title="Phone (Configurable)" class="w-11 h-11 rounded-full bg-darkcard hover:bg-accent text-white/85 hover:text-white border border-white/10 inline-flex items-center justify-center transition-all duration-250">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-ink/10">
+      <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
+        <p>© <span id="current-year">2026</span> Rakesh Patoju. All rights reserved.</p>
+        <p class="font-nav text-xs">Software Development Engineer • Java Full Stack</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button type="button" id="back-to-top" aria-label="Back to top" class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-ink hover:bg-accent text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <!-- Project Details Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="bg-cream text-ink border border-ink/15 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative">
+      <button type="button" id="close-project-modal" aria-label="Close project details" class="w-9 h-9 rounded-full border border-ink/15 hover:bg-ink/5 inline-flex items-center justify-center absolute top-5 right-5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <span id="project-modal-domain" class="inline-block text-xs font-nav font-semibold uppercase tracking-wider text-accent bg-accent/10 px-3 py-1 rounded-full"></span>
+      <h3 id="project-modal-title" class="font-serif font-bold text-2xl sm:text-3xl text-ink mt-3"></h3>
+      <p id="project-modal-stack" class="font-nav text-sm font-medium text-muted mt-1"></p>
+
+      <div class="mt-4 rounded-2xl overflow-hidden aspect-video bg-darkbg">
+        <img id="project-modal-img" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <p id="project-modal-desc" class="mt-4 font-sans text-sm sm:text-base text-ink/85 leading-relaxed"></p>
+
+      <ul id="project-modal-highlights" class="mt-4 space-y-2 text-sm text-ink/85 list-disc pl-5"></ul>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="project-modal-done" class="bg-ink hover:bg-accent text-white font-nav font-medium text-sm px-5 py-2.5 rounded-full transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Info / Preview Modal (when PDF file isn't hosted yet) -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+    <div class="bg-cream text-ink border border-ink/15 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+      <button type="button" id="close-resume-modal" aria-label="Close resume preview" class="w-9 h-9 rounded-full border border-ink/15 hover:bg-ink/5 inline-flex items-center justify-center absolute top-5 right-5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <span class="inline-block text-xs font-nav font-semibold uppercase tracking-wider text-accent bg-accent/10 px-3 py-1 rounded-full">
+        Curriculum Vitae
+      </span>
+      <h3 id="resume-modal-title" class="font-serif font-bold text-2xl text-ink mt-3">
+        Rakesh Patoju — Resume
+      </h3>
+      <p class="mt-2 text-sm text-ink/80 leading-relaxed">
+        Software Development Engineer (4 Years) specializing in Java, Spring Boot, Microservices, AWS, and Full Stack systems across Logistics, Healthcare, and FinTech.
+      </p>
+
+      <div class="mt-4 p-4 rounded-2xl bg-white/80 border border-ink/10 text-xs sm:text-sm space-y-1.5">
+        <div><strong>Current Role:</strong> Senior Software Development Engineer — Vzure (2025 – Present)</div>
+        <div><strong>Previous:</strong> Associate Software Developer — Envision Enterprise Solutions Pvt Ltd (2023 – 2025)</div>
+        <div><strong>Location:</strong> Hyderabad, India</div>
+        <div class="text-muted pt-1">Configurable PDF path: <code class="text-ink">assets/Rakesh_Patoju_Resume.pdf</code></div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+        <button type="button" id="resume-modal-close-btn" class="border border-ink/20 text-ink font-nav font-medium text-sm px-4 py-2.5 rounded-full hover:bg-ink/5">
+          Close
+        </button>
+        <a href="assets/Rakesh_Patoju_JavaFullStackDeveloper.pdf" download="Rakesh_Patoju_JavaFullStackDeveloperResume.pdf" class="bg-accent hover:bg-[#e06c0c] text-white font-nav font-medium text-sm px-5 py-2.5 rounded-full">
+          Download PDF ↓
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Configurable links & contact details (replace with live values as needed)
+      const CONFIG = {
+        resumePdfUrl: 'assets/Rakesh_Patoju_JavaFullStackDeveloper.pdf',
+        email: 'rakeshpatoju113@gmail.com',
+        linkedinUrl: 'https://www.linkedin.com/in/rakesh-patoju',
+        githubUrl: 'https://github.com/rakesh-patoju',
+        phone: '+91 8501941570, +91 9346602484',
+      };
+
+      // Set current year
+      const yearEl = document.getElementById('current-year');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      // Generate clean fallback SVG portrait data URI if local image file isn't present
+      const portraitImg = document.getElementById('hero-portrait-img');
+      if (portraitImg) {
+        portraitImg.addEventListener('error', function handlePortraitFallback() {
+          if (portraitImg.dataset.fallbackApplied) return;
+          portraitImg.dataset.fallbackApplied = 'true';
+          const fallbackSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+              <defs>
+                <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#24211e"/>
+                  <stop offset="100%" stop-color="#141210"/>
+                </linearGradient>
+              </defs>
+              <!-- Shoulders & Black Shirt -->
+              <path d="M40 520 C45 385, 115 335, 210 335 C305 335, 375 385, 380 520 Z" fill="url(#shirtGrad)"/>
+              <!-- Collar -->
+              <path d="M175 335 L210 392 L245 335" fill="none" stroke="#3a3531" stroke-width="5"/>
+              <!-- Neck -->
+              <rect x="182" y="280" width="56" height="65" rx="22" fill="#8b5a3c"/>
+              <!-- Head / Face -->
+              <ellipse cx="210" cy="215" rx="68" ry="82" fill="#9a6544"/>
+              <!-- Curly Hair -->
+              <g fill="#1c1815">
+                <circle cx="152" cy="175" r="24"/>
+                <circle cx="165" cy="142" r="27"/>
+                <circle cx="198" cy="128" r="29"/>
+                <circle cx="234" cy="132" r="28"/>
+                <circle cx="264" cy="152" r="25"/>
+                <circle cx="274" cy="182" r="21"/>
+              </g>
+              <!-- Beard & Mustache -->
+              <path d="M146 218 C148 278, 178 302, 210 302 C242 302, 272 278, 274 218 C264 236, 250 245, 234 246 C222 246, 216 240, 210 240 C204 240, 198 246, 186 246 C170 245, 156 236, 146 218 Z" fill="#1d1815"/>
+              <path d="M184 236 Q210 228 236 236" fill="none" stroke="#1d1815" stroke-width="8" stroke-linecap="round"/>
+              <!-- Eyes & Brows -->
+              <g fill="#171411">
+                <circle cx="185" cy="204" r="5"/>
+                <circle cx="235" cy="204" r="5"/>
+              </g>
+              <path d="M172 190 Q185 184 198 190" fill="none" stroke="#1d1815" stroke-width="4" stroke-linecap="round"/>
+              <path d="M222 190 Q235 184 248 190" fill="none" stroke="#1d1815" stroke-width="4" stroke-linecap="round"/>
+              <!-- Smartwatch Accent -->
+              <rect x="74" y="458" width="44" height="32" rx="8" fill="#171411" stroke="#F47B16" stroke-width="2.5"/>
+            </svg>`;
+          portraitImg.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(fallbackSvg.trim());
+        });
+      }
+
+      // ==================== 5. TECHNOLOGY TICKER DATA & RENDER ====================
+      const TICKER_TECHS = [
+        { name: 'Java', iconHtml: '<i class="devicon-java-plain colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'Spring Boot', iconHtml: '<i class="devicon-spring-original colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'React', iconHtml: '<i class="devicon-react-original colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'AWS', iconHtml: '<i class="devicon-amazonwebservices-plain-wordmark colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'MySQL', iconHtml: '<i class="devicon-mysql-plain colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'PostgreSQL', iconHtml: '<i class="devicon-postgresql-plain colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+        { name: 'Apache Kafka', iconHtml: '<i class="devicon-apachekafka-original colored text-2xl sm:text-3xl" aria-hidden="true"></i>' },
+      ];
+
+      const tickerTrack = document.getElementById('tech-ticker-track');
+      if (tickerTrack) {
+        // Duplicate items twice for seamless infinite translation (-50%)
+        const repeatedSet = [...TICKER_TECHS, ...TICKER_TECHS];
+        tickerTrack.innerHTML = repeatedSet
+          .map(
+            (item, idx) => `
+              <div class="ticker-item">
+                ${item.iconHtml}
+                <span>${item.name}</span>
+              </div>
+              ${idx < repeatedSet.length - 1 ? '<span class="ticker-divider" aria-hidden="true"></span>' : ''}
+            `
+          )
+          .join('');
+      }
+
+      // ==================== 7. SKILLS GRID DATA & RENDER (12 TECHS) ====================
+      const SKILLS_DATA = [
+        { name: 'Java', icon: '<i class="devicon-java-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'Spring Boot', icon: '<i class="devicon-spring-original colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'React', icon: '<i class="devicon-react-original colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'AWS', icon: '<i class="devicon-amazonwebservices-plain-wordmark colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'MySQL', icon: '<i class="devicon-mysql-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'PostgreSQL', icon: '<i class="devicon-postgresql-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'Apache Kafka', icon: '<i class="devicon-apachekafka-original colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'Docker', icon: '<i class="devicon-docker-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'Kubernetes', icon: '<i class="devicon-kubernetes-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'GitLab', icon: '<i class="devicon-gitlab-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'MongoDB', icon: '<i class="devicon-mongodb-plain colored text-3xl" aria-hidden="true"></i>' },
+        { name: 'Redis', icon: '<i class="devicon-redis-plain colored text-3xl" aria-hidden="true"></i>' },
+      ];
+
+      const skillsGrid = document.getElementById('skills-grid');
+      if (skillsGrid) {
+        skillsGrid.innerHTML = SKILLS_DATA.map(
+          (skill) => `
+            <div class="skill-card tilt-card" tabindex="0" role="group" aria-label="${skill.name}">
+              <div class="skill-icon-wrap">${skill.icon}</div>
+              <span class="font-nav font-medium text-xs sm:text-sm text-white/90 text-center">${skill.name}</span>
+            </div>
+          `
+        ).join('');
+      }
+
+      // ==================== 8. PROJECTS GRID DATA & RENDER ====================
+      const PROJECTS_DATA = [
+        {
+          id: 'cfs-management',
+          title: 'CFS Management System',
+          domain: 'Logistics',
+          stack: 'Java 17, Spring Boot, Kafka',
+          image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+          alt: 'Container freight terminal with shipping containers and logistics trucks',
+          summary: 'Event-driven Container Freight Station platform streamlining gate operations, customs clearance workflows, and real-time container tracking.',
+          highlights: [
+            'Processed high-throughput container gate and yard events using Apache Kafka.',
+            'Built modular REST microservices in Java 17 and Spring Boot with PostgreSQL.',
+            'Reduced manual dispatch turnaround and improved yard visibility across terminals.',
+          ],
+        },
+        {
+          id: 'healthcare',
+          title: 'Healthcare',
+          domain: 'Healthcare',
+          stack: 'Spring Boot',
+          image: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=80',
+          alt: 'Clinical healthcare stethoscope and medical workspace',
+          summary: 'Digital clinical operations and patient care workflow platform engineered for reliability, role-based access control, and fast appointment coordination.',
+          highlights: [
+            'Implemented secure Spring Boot backend services with audit-friendly APIs.',
+            'Streamlined patient records, scheduling, and care team notifications.',
+            'Designed for high availability and clean integration with clinical modules.',
+          ],
+        },
+        {
+          id: 'fintech-payment',
+          title: 'Fintech Payment System',
+          domain: 'FinTech',
+          stack: 'Microservices',
+          image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
+          alt: 'Digital payment transaction on a modern smartphone',
+          summary: 'Distributed payment processing and ledger service built with microservices architecture for idempotent transactions, settlement tracking, and resilience.',
+          highlights: [
+            'Enforced idempotency and transactional consistency across payment services.',
+            'Added Redis caching and asynchronous event handling for low-latency checks.',
+            'Structured observability and fault tolerance for peak transaction windows.',
+          ],
+        },
+                {
+        id: 'scopeawarepilot',
+        title: 'ScopeAwarePilot – Role-Based AI Guardrails',
+        domain: 'AI / Developer Tools',
+        stack: 'Java, Spring Boot, Spring AI, AI Guardrails',
+        image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85',
+        alt: 'AI-powered software development assistant',
+        summary: 'An intelligent role-aware AI assistant that enforces customized AI guardrails to control responses, technical assistance, and permitted actions based on application user roles.',
+        highlights: [
+            'Implemented role-based AI guardrails for ADMIN, DEVELOPER, OPERATIONS, and USER roles.',
+            'Customized AI responses and allowed questions based on authenticated user permissions.',
+            'DEVELOPER: Allows code analysis, debugging, implementation guidance, and issue fixing.',
+            'USER: Explains errors, application behavior, and troubleshooting without exposing source code or implementation instructions.',
+            'OPERATIONS: Provides operational troubleshooting and application-related guidance.',
+            'ADMIN: Provides authorized administrative assistance.',
+            'Designed context-aware response restrictions to prevent unauthorized AI actions and information disclosure.'
+        ],
+        },
+
+        {
+        id: 'ctos',
+        title: 'CTOS – Container Terminal Operating System',
+        domain: 'Logistics',
+        stack: 'Java, MySQL, Monolithic Architecture',
+        image: 'https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=85',
+        alt: 'Container terminal yard and shipping containers',
+        summary: 'An enterprise logistics application focused on container movement management and yard planning.',
+        highlights: [
+            'Developed container movement management functionality.',
+            'Worked on container tracking and movement workflows.',
+            'Implemented yard planning and container allocation logic.',
+            'Managed relational data using MySQL.',
+            'Gained foundational experience in enterprise Java application development.'
+        ],
+        },
+      ];
+
+      const projectsGrid = document.getElementById('projects-grid');
+      if (projectsGrid) {
+        projectsGrid.innerHTML = PROJECTS_DATA.map(
+          (proj, index) => `
+            <article class="project-card tilt-card flex flex-col justify-between" data-project-index="${index}" tabindex="0" role="button" aria-label="View details for ${proj.title}">
+              <div class="project-card-img-wrap">
+                <img src="${proj.image}" alt="${proj.alt}" loading="lazy" />
+              </div>
+              <div class="p-5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-serif font-bold text-lg text-ink truncate">${proj.title}</h3>
+                  <p class="font-sans text-xs sm:text-sm text-muted mt-1 truncate">
+                    ${proj.domain} • ${proj.stack}
+                  </p>
+                </div>
+                <span class="project-arrow-btn text-ink" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </div>
+            </article>
+          `
+        ).join('');
+      }
+
+      // ==================== PROJECT MODAL INTERACTIONS ====================
+      const projectModal = document.getElementById('project-modal');
+      const closeProjectModalBtn = document.getElementById('close-project-modal');
+      const projectModalDoneBtn = document.getElementById('project-modal-done');
+
+      function openProjectModal(index) {
+        const proj = PROJECTS_DATA[index];
+        if (!proj || !projectModal) return;
+
+        document.getElementById('project-modal-domain').textContent = proj.domain;
+        document.getElementById('project-modal-title').textContent = proj.title;
+        document.getElementById('project-modal-stack').textContent = `Technologies: ${proj.stack}`;
+        document.getElementById('project-modal-desc').textContent = proj.summary;
+
+        const imgEl = document.getElementById('project-modal-img');
+        imgEl.src = proj.image;
+        imgEl.alt = proj.alt;
+
+        const listEl = document.getElementById('project-modal-highlights');
+        listEl.innerHTML = proj.highlights.map((h) => `<li>${h}</li>`).join('');
+
+        projectModal.classList.remove('hidden');
+        projectModal.classList.add('flex');
+      }
+
+      function closeProjectModal() {
+        if (!projectModal) return;
+        projectModal.classList.add('hidden');
+        projectModal.classList.remove('flex');
+      }
+
+      if (projectsGrid) {
+        projectsGrid.addEventListener('click', (e) => {
+          const card = e.target.closest('.project-card');
+          if (card) {
+            openProjectModal(Number(card.dataset.projectIndex));
+          }
+        });
+        projectsGrid.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const card = e.target.closest('.project-card');
+            if (card) {
+              e.preventDefault();
+              openProjectModal(Number(card.dataset.projectIndex));
+            }
+          }
+        });
+      }
+
+      [closeProjectModalBtn, projectModalDoneBtn].forEach((btn) => {
+        if (btn) btn.addEventListener('click', closeProjectModal);
+      });
+
+      if (projectModal) {
+        projectModal.addEventListener('click', (e) => {
+          if (e.target === projectModal) closeProjectModal();
+        });
+      }
+
+      // ==================== RESUME MODAL INTERACTION ====================
+      const resumeModal = document.getElementById('resume-modal');
+      const viewResumeBtn = document.getElementById('view-resume-btn');
+      const closeResumeModalBtn = document.getElementById('close-resume-modal');
+      const resumeModalCloseBtn = document.getElementById('resume-modal-close-btn');
+
+      function openResumeModal() {
+        if (!resumeModal) return;
+        resumeModal.classList.remove('hidden');
+        resumeModal.classList.add('flex');
+      }
+
+      function closeResumeModal() {
+        if (!resumeModal) return;
+        resumeModal.classList.add('hidden');
+        resumeModal.classList.remove('flex');
+      }
+
+      if (viewResumeBtn) viewResumeBtn.addEventListener('click', openResumeModal);
+      if (closeResumeModalBtn) closeResumeModalBtn.addEventListener('click', closeResumeModal);
+      if (resumeModalCloseBtn) resumeModalCloseBtn.addEventListener('click', closeResumeModal);
+      if (resumeModal) {
+        resumeModal.addEventListener('click', (e) => {
+          if (e.target === resumeModal) closeResumeModal();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProjectModal();
+          closeResumeModal();
+          closeMobileDrawer();
+        }
+      });
+
+      // ==================== MOBILE DRAWER NAVIGATION ====================
+      const mobileOpenBtn = document.getElementById('mobile-menu-open');
+      const mobileCloseBtn = document.getElementById('mobile-menu-close');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      const mobileBackdrop = document.getElementById('mobile-drawer-backdrop');
+
+      function openMobileDrawer() {
+        if (!mobileDrawer || !mobileBackdrop) return;
+        mobileBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          mobileBackdrop.classList.remove('opacity-0');
+          mobileDrawer.classList.remove('translate-x-full');
+        });
+        if (mobileOpenBtn) mobileOpenBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMobileDrawer() {
+        if (!mobileDrawer || !mobileBackdrop) return;
+        mobileBackdrop.classList.add('opacity-0');
+        mobileDrawer.classList.add('translate-x-full');
+        setTimeout(() => {
+          mobileBackdrop.classList.add('hidden');
+        }, 280);
+        if (mobileOpenBtn) mobileOpenBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      if (mobileOpenBtn) mobileOpenBtn.addEventListener('click', openMobileDrawer);
+      if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeMobileDrawer);
+      if (mobileBackdrop) mobileBackdrop.addEventListener('click', closeMobileDrawer);
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          closeMobileDrawer();
+        });
+      });
+
+      // ==================== SCROLL PROGRESS, ACTIVE NAV & BACK-TO-TOP ====================
+      const progressBar = document.getElementById('scroll-progress');
+      const backToTopBtn = document.getElementById('back-to-top');
+      const sections = ['home', 'about', 'skills', 'projects', 'experience', 'contact']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const desktopNavLinks = Array.from(document.querySelectorAll('#site-header .nav-link'));
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY || window.pageYOffset;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+
+        if (progressBar) {
+          progressBar.style.width = `${pct}%`;
+          progressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+        }
+
+        if (backToTopBtn) {
+          if (scrollTop > 420) {
+            backToTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+          } else {
+            backToTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+          }
+        }
+
+        // Active section detection
+        const offsetTrigger = scrollTop + 180;
+        let currentId = 'home';
+        for (const sec of sections) {
+          if (sec.offsetTop <= offsetTrigger) {
+            currentId = sec.id;
+          }
+        }
+        desktopNavLinks.forEach((link) => {
+          link.classList.toggle('active', link.dataset.navLink === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // ==================== 3D TILT ON SKILL & PROJECT CARDS ====================
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+      if (!prefersReducedMotion && !isCoarsePointer) {
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const rotateY = x * 10;
+            const rotateX = -y * 10;
+            card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+          });
+
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        });
+      }
+
+      // ==================== GSAP + SCROLLTRIGGER ANIMATIONS ====================
+      window.addEventListener('load', () => {
+        if (prefersReducedMotion || typeof gsap === 'undefined') return;
+
+        if (typeof ScrollTrigger !== 'undefined') {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        // Hero entrance
+        gsap.from('.hero-stagger', {
+          y: 22,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        gsap.from('.hero-name-slide', {
+          x: -24,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.12,
+          delay: 0.15,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        gsap.from('#hero-portrait-img', {
+          y: 34,
+          opacity: 0,
+          duration: 0.9,
+          delay: 0.2,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        // Subtle organic blob float & orbital spin
+        gsap.to('#hero-orange-blob', {
+          y: -10,
+          rotation: 2.5,
+          duration: 3.6,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+
+        gsap.to('#orbital-ring-1', {
+          rotation: '+=360',
+          duration: 38,
+          repeat: -1,
+          ease: 'none',
+        });
+
+        if (typeof ScrollTrigger !== 'undefined') {
+          // Skill cards staggered reveal
+          gsap.from('.skill-card', {
+            y: 24,
+            opacity: 0,
+            duration: 0.55,
+            stagger: { amount: 0.45, from: 'start' },
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '#skills',
+              start: 'top 80%',
+              once: true,
+            },
+          });
+
+          // Project cards reveal on scroll
+          gsap.from('.project-card', {
+            y: 28,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.12,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '#projects',
+              start: 'top 80%',
+              once: true,
+            },
+          });
+
+          // Timeline sequential reveal
+          gsap.from('.timeline-item', {
+            x: -20,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.15,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '#experience',
+              start: 'top 80%',
+              once: true,
+            },
+          });
+
+          // Contact card reveal
+          gsap.from('#contact-card', {
+            y: 26,
+            opacity: 0,
+            duration: 0.75,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: '#contact',
+              start: 'top 84%',
+              once: true,
+            },
+          });
+        }
+      });
+      // ==================== TYPEWRITER ROLE CYCLE ====================
+const roleTargetEl = document.getElementById('java-role-typewriter');
+if (roleTargetEl) {
+  const baseRole = 'Java Full Stack Developer';
+  const relatedRoles = [
+    baseRole,
+    'Java Backend Developer',
+    'Java Microservices Developer',
+    'Spring Boot Developer',
+    'Java Software Engineer',
+    'Full Stack Java Engineer',
+  ];
+
+  roleTargetEl.textContent = baseRole;
+
+  if (!prefersReducedMotion) {
+    let roleIndex = 0;
+    let charIndex = baseRole.length;
+    let isDeleting = true;
+
+    function tickRoleTypewriter() {
+      const currentRole = relatedRoles[roleIndex];
+      let delay = isDeleting ? 45 : 75;
+
+      if (isDeleting) {
+        charIndex = Math.max(0, charIndex - 1);
+        roleTargetEl.textContent = currentRole.slice(0, charIndex);
+
+        if (charIndex === 0) {
+          isDeleting = false;
+          roleIndex = (roleIndex + 1) % relatedRoles.length;
+          delay = 220;
+        }
+      } else {
+        charIndex = Math.min(relatedRoles[roleIndex].length, charIndex + 1);
+        roleTargetEl.textContent = relatedRoles[roleIndex].slice(0, charIndex);
+
+        if (charIndex === relatedRoles[roleIndex].length) {
+          isDeleting = true;
+          // Hold longer on "Java Full Stack Developer", shorter on related roles
+          delay = relatedRoles[roleIndex] === baseRole ? 2400 : 1400;
+        }
+      }
+
+      window.setTimeout(tickRoleTypewriter, delay);
+    }
+
+    // Start after initial hero reveal settles
+    window.setTimeout(tickRoleTypewriter, 1800);
+  }
+}
+
+      // ==================== THREE.JS SUBTLE PARTICLES ====================
+      window.addEventListener('load', () => {
+        if (prefersReducedMotion || typeof THREE === 'undefined') return;
+
+        const canvas = document.getElementById('three-bg-canvas');
+        if (!canvas) return;
+
+        let renderer, scene, camera, particles, animationFrameId;
+        let isPageVisible = !document.hidden;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        try {
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+          camera.position.z = 26;
+
+          renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+
+          const count = 65;
+          const positions = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 38;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 24;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
+          }
+
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+          const material = new THREE.PointsMaterial({
+            color: 0xf47b16,
+            size: 0.22,
+            transparent: true,
+            opacity: 0.45,
+          });
+
+          particles = new THREE.Points(geometry, material);
+          scene.add(particles);
+
+          window.addEventListener(
+            'mousemove',
+            (e) => {
+              mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+              mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+            },
+            { passive: true }
+          );
+
+          window.addEventListener(
+            'resize',
+            () => {
+              if (!renderer || !camera) return;
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+            },
+            { passive: true }
+          );
+
+          function animate() {
+            if (!isPageVisible) return;
+            animationFrameId = requestAnimationFrame(animate);
+
+            particles.rotation.y += 0.0008;
+            particles.rotation.x += 0.0004;
+            particles.position.x += (mouseX * 1.2 - particles.position.x) * 0.03;
+            particles.position.y += (mouseY * 0.9 - particles.position.y) * 0.03;
+
+            renderer.render(scene, camera);
+          }
+
+          document.addEventListener('visibilitychange', () => {
+            isPageVisible = !document.hidden;
+            if (isPageVisible) {
+              animate();
+            } else if (animationFrameId) {
+              cancelAnimationFrame(animationFrameId);
+            }
+          });
+
+          animate();
+        } catch (err) {
+          // Gracefully skip Three.js if WebGL is unavailable
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
